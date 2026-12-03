@@ -1,34 +1,55 @@
 import 'package:flutter/material.dart';
 
-class AppColors {
-  static const Color mutedBlue = Color(0xFF4A90E2);
-  static const Color offWhite = Color(0xFFF5F5F7);
-  static const Color deepDark = Color(0xFF0D1B2A);
-  static const Color darkCharcoal = Color(0xFF1B263B);
-  static const Color sageGreen = Color(0xFF81C784);
+abstract final class AppTheme {
+  static const background = Color(0xFF080A12);
+
+  static final dark = ThemeData(
+    useMaterial3: true,
+    fontFamily: 'Roboto',
+    scaffoldBackgroundColor: background,
+    colorScheme: const ColorScheme.dark(
+      surface: Color(0xFF171626),
+      primary: Color(0xFFF0789C),
+      secondary: Color(0xFF8C5AB8),
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: _KitsunePageTransitionsBuilder(),
+        TargetPlatform.iOS: _KitsunePageTransitionsBuilder(),
+        TargetPlatform.windows: _KitsunePageTransitionsBuilder(),
+        TargetPlatform.macOS: _KitsunePageTransitionsBuilder(),
+        TargetPlatform.linux: _KitsunePageTransitionsBuilder(),
+      },
+    ),
+    splashFactory: InkRipple.splashFactory,
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      showCloseIcon: true,
+    ),
+  );
 }
 
-class AppTheme {
-  static ThemeData get lightTheme {
-    return ThemeData(
-      brightness: Brightness.light,
-      primaryColor: AppColors.mutedBlue,
-      scaffoldBackgroundColor: AppColors.offWhite,
-      colorScheme: const ColorScheme.light(
-        primary: AppColors.mutedBlue,
-        surface: Colors.white,
-      ),
-    );
-  }
+class _KitsunePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _KitsunePageTransitionsBuilder();
 
-  static ThemeData get darkTheme {
-    return ThemeData(
-      brightness: Brightness.dark,
-      primaryColor: AppColors.mutedBlue,
-      scaffoldBackgroundColor: AppColors.deepDark,
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.mutedBlue,
-        surface: AppColors.darkCharcoal,
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    const curve = Curves.easeOutCubic;
+    final curved = CurvedAnimation(parent: animation, curve: curve);
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(.035, 0),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
       ),
     );
   }
